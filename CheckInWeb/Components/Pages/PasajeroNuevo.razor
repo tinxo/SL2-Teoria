@@ -1,0 +1,47 @@
+@page "/pasajeros/nuevo"
+@*
+    Alta de un pasajero. La página solo coordina: el formulario (<FormularioPasajero />)
+    valida los campos y avisa con AlGuardar; acá se llama al servicio y se decide qué hacer
+    con el resultado (volver a la lista o mostrar el error que devolvió la API).
+*@
+@inject IPasajeroService Servicio
+@inject NavigationManager Navegacion
+
+<PageTitle>Nuevo pasajero · CheckIn</PageTitle>
+
+<h1>Nuevo pasajero</h1>
+
+@if (error is not null)
+{
+    <Alerta Tipo="TipoAlerta.Error">@error</Alerta>
+}
+
+<div class="panel">
+    <FormularioPasajero Datos="datos"
+                        Guardando="guardando"
+                        TextoBoton="Registrar pasajero"
+                        AlGuardar="Guardar"
+                        AlCancelar="Cancelar" />
+</div>
+
+@code {
+    private readonly DatosPasajero datos = new();
+    private bool guardando;
+    private string? error;
+
+    private async Task Guardar()
+    {
+        guardando = true;
+        error = null;
+
+        ResultadoApi resultado = await Servicio.CrearAsync(datos);
+        guardando = false;
+
+        if (resultado.Exito)
+            Navegacion.NavigateTo("pasajeros"); // la API no devuelve el Id del nuevo pasajero
+        else
+            error = resultado.Mensaje;
+    }
+
+    private void Cancelar() => Navegacion.NavigateTo("pasajeros");
+}

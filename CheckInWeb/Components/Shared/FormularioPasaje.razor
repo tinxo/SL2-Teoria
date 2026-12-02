@@ -1,0 +1,59 @@
+@*
+    Formulario del pasaje. Las opciones de los desplegables son los códigos que acepta la API
+    (tipo de vuelo N/I; tarifas P, B, PE, F). Igual que FormularioPasajero, solo valida y avisa.
+*@
+<EditForm Model="Datos" OnValidSubmit="Enviar" class="formulario">
+    <DataAnnotationsValidator />
+
+    <div class="campo">
+        <label for="tipoVuelo">Tipo de vuelo</label>
+        <InputSelect id="tipoVuelo" @bind-Value="Datos.TipoVuelo">
+            <option value="">Seleccione…</option>
+            <option value="N">Nacional</option>
+            <option value="I">Internacional</option>
+        </InputSelect>
+        <ValidationMessage For="() => Datos.TipoVuelo" />
+    </div>
+
+    <div class="campo">
+        <label for="tipoTarifa">Tarifa</label>
+        <InputSelect id="tipoTarifa" @bind-Value="Datos.TipoTarifa">
+            <option value="">Seleccione…</option>
+            @foreach (string tarifa in tarifas)
+            {
+                <option value="@tarifa">@tarifa</option>
+            }
+        </InputSelect>
+        <ValidationMessage For="() => Datos.TipoTarifa" />
+    </div>
+
+    <div class="campo">
+        <label for="nroVuelo">Número de vuelo</label>
+        <InputText id="nroVuelo" @bind-Value="Datos.NroVuelo" placeholder="AR1766" autocomplete="off" />
+        <ValidationMessage For="() => Datos.NroVuelo" />
+    </div>
+
+    <div class="fila-acciones">
+        <button type="submit" class="btn btn-primario" disabled="@Guardando">
+            @(Guardando ? "Guardando…" : TextoBoton)
+        </button>
+    </div>
+</EditForm>
+
+@code {
+    private static readonly string[] tarifas = { "P", "B", "F", "PE" };
+
+    [Parameter, EditorRequired]
+    public DatosPasaje Datos { get; set; } = default!;
+
+    [Parameter]
+    public bool Guardando { get; set; }
+
+    [Parameter]
+    public string TextoBoton { get; set; } = "Guardar pasaje";
+
+    [Parameter]
+    public EventCallback AlGuardar { get; set; }
+
+    private Task Enviar() => AlGuardar.InvokeAsync();
+}

@@ -1,7 +1,61 @@
-﻿@page "/"
+@page "/"
+@*
+    Página de inicio. Muestra un resumen con tres números calculados a partir de la lista
+    de pasajeros. Es el ejemplo más simple del patrón que repiten todas las páginas:
+      1. "@inject" pide el servicio (no se crea con "new": lo entrega Program.cs).
+      2. OnInitializedAsync pide los datos al abrir la página.
+      3. Mientras tanto se muestra <Cargando />; si falla, una <Alerta /> con el mensaje.
+*@
+@inject IPasajeroService Servicio
 
-<PageTitle>Home</PageTitle>
+<PageTitle>CheckIn</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="hero">
+    <h1>CheckIn de pasajeros</h1>
+    <p>Registre pasajeros, cargue su pasaje y consulte el estado de cada uno.</p>
+    <div class="fila-acciones">
+        <a class="btn btn-primario" href="pasajeros/nuevo">Registrar pasajero</a>
+        <a class="btn btn-secundario" href="pasajeros">Ver pasajeros</a>
+    </div>
+</section>
 
-Welcome to your new app.
+@if (cargando)
+{
+    <Cargando />
+}
+else if (error is not null)
+{
+    <Alerta Tipo="TipoAlerta.Error">@error</Alerta>
+}
+else
+{
+    <section class="resumen">
+        <Metrica Titulo="Pasajeros registrados" Valor="total" />
+        <Metrica Titulo="Con pasaje" Valor="conPasaje" />
+        <Metrica Titulo="Sin pasaje" Valor="total - conPasaje" />
+    </section>
+}
+
+@code {
+    private bool cargando = true;
+    private string? error;
+    private int total;
+    private int conPasaje;
+
+    protected override async Task OnInitializedAsync()
+    {
+        ResultadoApi<List<Pasajero>> resultado = await Servicio.ObtenerTodosAsync();
+
+        if (resultado.Exito)
+        {
+            total = resultado.Valor!.Count;
+            conPasaje = resultado.Valor.Count(p => p.Pasaje is not null);
+        }
+        else
+        {
+            error = resultado.Mensaje;
+        }
+
+        cargando = false;
+    }
+}

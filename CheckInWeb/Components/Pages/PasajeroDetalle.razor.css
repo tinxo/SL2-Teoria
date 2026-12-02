@@ -1,0 +1,35 @@
+.barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+
+.barra h1 {
+    margin: 0;
+}
+
+.datos {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0 0 1rem;
+}
+
+.datos dt {
+    color: var(--color-texto-suave);
+}
+
+.datos dd {
+    margin: 0;
+}
+
+.suave {
+    color: var(--color-texto-suave);
+}
+
+.peligro {
+    border-color: #efb4ad;
+}

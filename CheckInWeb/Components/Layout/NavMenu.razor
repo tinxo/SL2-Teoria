@@ -1,5 +1,9 @@
+@*
+    NavLink es un <a> que agrega la clase "active" cuando la dirección actual coincide.
+    Match="All" exige coincidencia exacta (si no, "Pasajeros" quedaría marcado en /pasajeros/nuevo).
+*@
 <nav class="menu">
-    <NavLink class="menu-link" href="" Match="NavLinkMatch.All"> Inicio </NavLink>
-    <NavLink class="menu-link" href="pasajeros"> Pasajeros </NavLink>
-    <NavLink class="menu-link" href="pasajeros/nuevo"> Nuevo pasajero </NavLink>
+    <NavLink class="menu-link" href="" Match="NavLinkMatch.All">Inicio</NavLink>
+    <NavLink class="menu-link" href="pasajeros" Match="NavLinkMatch.All">Pasajeros</NavLink>
+    <NavLink class="menu-link" href="pasajeros/nuevo">Nuevo pasajero</NavLink>
 </nav>

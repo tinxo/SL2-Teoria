@@ -1,0 +1,109 @@
+@page "/pasajeros"
+@*
+    Lista de pasajeros con buscador. Cada pasajero se dibuja con el componente
+    <PasajeroTarjeta />, que avisa con un evento (AlEliminar) cuando el usuario confirma
+    la eliminación: la tarjeta no llama a la API, lo hace esta página.
+
+    El filtro se aplica en memoria sobre la lista ya descargada (la API no tiene búsqueda).
+    "@bind:event=oninput" actualiza el filtro con cada tecla, no al salir del campo.
+*@
+@inject IPasajeroService Servicio
+
+<PageTitle>Pasajeros · CheckIn</PageTitle>
+
+<div class="barra">
+    <h1>Pasajeros</h1>
+    <a class="btn btn-primario" href="pasajeros/nuevo">Nuevo pasajero</a>
+</div>
+
+@if (cargando)
+{
+    <Cargando Texto="Cargando pasajeros…" />
+}
+else if (errorCarga is not null)
+{
+    <Alerta Tipo="TipoAlerta.Error">@errorCarga</Alerta>
+    <button class="btn" @onclick="Cargar">Reintentar</button>
+}
+else
+{
+    @if (mensaje is not null)
+    {
+        <Alerta Tipo="TipoAlerta.Exito">@mensaje</Alerta>
+    }
+    @if (errorAccion is not null)
+    {
+        <Alerta Tipo="TipoAlerta.Error">@errorAccion</Alerta>
+    }
+
+    <div class="campo buscador">
+        <label for="buscar">Buscar</label>
+        <input id="buscar" type="search" placeholder="Nombre, apellido o documento"
+               @bind="filtro" @bind:event="oninput" />
+    </div>
+
+    @if (Filtrados.Count == 0)
+    {
+        <Alerta>
+            @(pasajeros.Count == 0 ? "Todavía no hay pasajeros registrados." : "Ningún pasajero coincide con la búsqueda.")
+        </Alerta>
+    }
+    else
+    {
+        <div class="grilla">
+            @foreach (Pasajero pasajero in Filtrados)
+            {
+                <PasajeroTarjeta @key="pasajero.Id" Pasajero="pasajero" AlEliminar="Eliminar" />
+            }
+        </div>
+    }
+}
+
+@code {
+    private List<Pasajero> pasajeros = new();
+    private bool cargando = true;
+    private string? errorCarga;
+    private string? errorAccion;
+    private string? mensaje;
+    private string filtro = "";
+
+    private List<Pasajero> Filtrados => string.IsNullOrWhiteSpace(filtro)
+        ? pasajeros
+        : pasajeros.Where(p =>
+                p.NombreCompleto.Contains(filtro, StringComparison.OrdinalIgnoreCase) ||
+                p.Documento.Contains(filtro, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    protected override async Task OnInitializedAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        errorCarga = null;
+
+        ResultadoApi<List<Pasajero>> resultado = await Servicio.ObtenerTodosAsync();
+        if (resultado.Exito)
+            pasajeros = resultado.Valor!;
+        else
+            errorCarga = resultado.Mensaje;
+
+        cargando = false;
+    }
+
+    private async Task Eliminar(Pasajero pasajero)
+    {
+        mensaje = null;
+        errorAccion = null;
+
+        ResultadoApi resultado = await Servicio.EliminarAsync(pasajero.Id);
+        if (resultado.Exito)
+        {
+            pasajeros.Remove(pasajero);
+            mensaje = $"Se eliminó a {pasajero.NombreCompleto}.";
+        }
+        else
+        {
+            errorAccion = resultado.Mensaje;
+        }
+    }
+}

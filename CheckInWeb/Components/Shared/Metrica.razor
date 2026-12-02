@@ -1,0 +1,13 @@
+@* Un número con su título, usado en el resumen de la página de inicio. *@
+<div class="metrica">
+    <span class="metrica-valor">@Valor</span>
+    <span class="metrica-titulo">@Titulo</span>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Titulo { get; set; } = "";
+
+    [Parameter, EditorRequired]
+    public int Valor { get; set; }
+}

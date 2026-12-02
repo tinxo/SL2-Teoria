@@ -1,0 +1,10 @@
+@* Indicador "Cargando…" que se muestra mientras se espera la respuesta de la API. *@
+<div class="cargando" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <span>@Texto</span>
+</div>
+
+@code {
+    [Parameter]
+    public string Texto { get; set; } = "Cargando…";
+}

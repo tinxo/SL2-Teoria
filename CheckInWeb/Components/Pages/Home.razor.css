@@ -1,0 +1,28 @@
+.hero {
+    background: var(--color-oscuro);
+    color: #c9d3e0;
+    border-radius: var(--radio);
+    padding: 2.5rem 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.hero h1 {
+    color: #fff;
+    margin-top: 0;
+}
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+/* Sobre el fondo oscuro, el botón secundario necesita texto claro para leerse */
+.hero .btn-secundario {
+    color: #fff;
+    border-color: #6fb3b4;
+}
+
+.hero .btn-secundario:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+}

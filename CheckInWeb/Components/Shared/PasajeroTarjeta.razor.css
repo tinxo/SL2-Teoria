@@ -1,0 +1,60 @@
+.tarjeta {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tarjeta-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.tarjeta-cabecera h3 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.tarjeta-cabecera h3 a {
+    color: var(--color-oscuro);
+    text-decoration: none;
+}
+
+.tarjeta-cabecera h3 a:hover {
+    color: var(--color-primario);
+    text-decoration: underline;
+}
+
+.tarjeta-datos {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.25rem 0.75rem;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.tarjeta-datos dt {
+    color: var(--color-texto-suave);
+}
+
+.tarjeta-datos dd {
+    margin: 0;
+}
+
+.tarjeta-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.tarjeta-confirmacion {
+    color: var(--color-peligro);
+    font-weight: 600;
+}

@@ -1,0 +1,21 @@
+.metrica {
+    background: var(--color-superficie);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.metrica-valor {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--color-primario);
+    line-height: 1;
+}
+
+.metrica-titulo {
+    color: var(--color-texto-suave);
+    font-size: 0.9rem;
+}

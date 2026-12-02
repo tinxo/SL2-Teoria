@@ -1,0 +1,207 @@
+@page "/pasajeros/{Id:int}"
+@*
+    Detalle de un pasajero: ver/editar sus datos, cargar su pasaje y eliminarlo.
+    "{Id:int}" toma el número de la dirección (/pasajeros/3) y lo guarda en la propiedad Id.
+    Es la página más larga porque reúne tres acciones, pero todas siguen el mismo esquema:
+    marcar "guardando", llamar al servicio, y mostrar el mensaje de éxito o de error.
+*@
+@inject IPasajeroService Servicio
+@inject NavigationManager Navegacion
+
+<PageTitle>@(pasajero?.NombreCompleto ?? "Pasajero") · CheckIn</PageTitle>
+
+@if (cargando)
+{
+    <Cargando Texto="Cargando pasajero…" />
+}
+else if (pasajero is null)
+{
+    <Alerta Tipo="TipoAlerta.Error">@errorCarga</Alerta>
+    <a class="btn" href="pasajeros">Volver a la lista</a>
+}
+else
+{
+    <div class="barra">
+        <h1>@pasajero.NombreCompleto</h1>
+        <a class="btn" href="pasajeros">Volver a la lista</a>
+    </div>
+
+    @if (mensaje is not null)
+    {
+        <Alerta Tipo="TipoAlerta.Exito">@mensaje</Alerta>
+    }
+    @if (error is not null)
+    {
+        <Alerta Tipo="TipoAlerta.Error">@error</Alerta>
+    }
+
+    <section class="panel">
+        <h2>Datos del pasajero</h2>
+
+        @if (editando)
+        {
+            <FormularioPasajero Datos="datosPasajero"
+                                DocumentoBloqueado="true"
+                                Guardando="guardando"
+                                TextoBoton="Guardar cambios"
+                                AlGuardar="GuardarPasajero"
+                                AlCancelar="CancelarEdicion" />
+        }
+        else
+        {
+            <dl class="datos">
+                <dt>Documento</dt>
+                <dd>@pasajero.Documento</dd>
+                <dt>Pasajero frecuente</dt>
+                <dd>@(pasajero.EsFrecuente ? pasajero.PasajeroFrecuente : "No")</dd>
+            </dl>
+            <button class="btn" @onclick="Editar">Editar datos</button>
+        }
+    </section>
+
+    <section class="panel">
+        <h2>Pasaje</h2>
+
+        @if (pasajero.Pasaje is null)
+        {
+            <p class="suave">Este pasajero todavía no tiene pasaje cargado.</p>
+        }
+        else
+        {
+            <p>
+                <span class="chip chip-primario">@pasajero.Pasaje.TipoVueloTexto</span>
+                Tarifa <strong>@pasajero.Pasaje.TipoTarifa</strong> · Vuelo <strong>@pasajero.Pasaje.NroVuelo</strong>
+            </p>
+        }
+
+        <FormularioPasaje Datos="datosPasaje"
+                          Guardando="guardando"
+                          TextoBoton="@(pasajero.Pasaje is null ? "Cargar pasaje" : "Actualizar pasaje")"
+                          AlGuardar="GuardarPasaje" />
+    </section>
+
+    <section class="panel peligro">
+        <h2>Eliminar pasajero</h2>
+        @if (confirmandoEliminar)
+        {
+            <p>Se elimina el pasajero con su pasaje. Esta acción no se puede deshacer.</p>
+            <div class="fila-acciones">
+                <button class="btn btn-peligro" @onclick="Eliminar" disabled="@guardando">Sí, eliminar</button>
+                <button class="btn" @onclick="() => confirmandoEliminar = false">Cancelar</button>
+            </div>
+        }
+        else
+        {
+            <button class="btn btn-peligro-suave" @onclick="() => confirmandoEliminar = true">Eliminar pasajero</button>
+        }
+    </section>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Pasajero? pasajero;
+    private DatosPasajero datosPasajero = new();
+    private DatosPasaje datosPasaje = new();
+
+    private bool cargando = true;
+    private bool guardando;
+    private bool editando;
+    private bool confirmandoEliminar;
+    private string? errorCarga;
+    private string? error;
+    private string? mensaje;
+
+    // Se ejecuta al abrir la página y también si cambia el Id de la ruta
+    protected override async Task OnParametersSetAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        errorCarga = null;
+        editando = false;
+        confirmandoEliminar = false;
+
+        ResultadoApi<Pasajero> resultado = await Servicio.ObtenerPorIdAsync(Id);
+        if (resultado.Exito)
+        {
+            pasajero = resultado.Valor!;
+            datosPasaje = pasajero.Pasaje is null ? new DatosPasaje() : DatosPasaje.Desde(pasajero.Pasaje);
+        }
+        else
+        {
+            pasajero = null;
+            errorCarga = resultado.Mensaje;
+        }
+
+        cargando = false;
+    }
+
+    private void Editar()
+    {
+        datosPasajero = DatosPasajero.Desde(pasajero!);
+        mensaje = null;
+        error = null;
+        editando = true;
+    }
+
+    private void CancelarEdicion() => editando = false;
+
+    private async Task GuardarPasajero()
+    {
+        Pasaje? pasajeActual = pasajero!.Pasaje;
+
+        await Guardar(async () =>
+        {
+            ResultadoApi resultado = await Servicio.ModificarAsync(Id, datosPasajero);
+
+            // La API de la clase 2 borra el pasaje al modificar al pasajero, así que se vuelve
+            // a enviar. Si algún día la API lo conserva, este bloque ya no hace falta.
+            if (resultado.Exito && pasajeActual is not null)
+                resultado = await Servicio.GuardarPasajeAsync(Id, DatosPasaje.Desde(pasajeActual));
+
+            return resultado;
+        }, "Los datos del pasajero se guardaron.");
+    }
+
+    private async Task GuardarPasaje()
+    {
+        await Guardar(
+            () => Servicio.GuardarPasajeAsync(Id, datosPasaje),
+            "El pasaje se guardó.");
+    }
+
+    // Lo común de las dos acciones: avisar que se está guardando, ejecutar, y mostrar el resultado
+    private async Task Guardar(Func<Task<ResultadoApi>> accion, string mensajeExito)
+    {
+        guardando = true;
+        mensaje = null;
+        error = null;
+
+        ResultadoApi resultado = await accion();
+        guardando = false;
+
+        if (resultado.Exito)
+        {
+            await Cargar();
+            mensaje = mensajeExito;
+        }
+        else
+        {
+            error = resultado.Mensaje;
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        guardando = true;
+        ResultadoApi resultado = await Servicio.EliminarAsync(Id);
+        guardando = false;
+
+        if (resultado.Exito)
+            Navegacion.NavigateTo("pasajeros");
+        else
+            error = resultado.Mensaje;
+    }
+}

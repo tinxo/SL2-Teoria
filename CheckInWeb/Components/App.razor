@@ -1,25 +1,24 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <ResourcePreloader />
-    <link rel="stylesheet" href="@Assets["app.css"]" />
-    <link rel="stylesheet" href="@Assets["CheckInWeb.styles.css"]" />
-    <ImportMap />
+    <link rel="stylesheet" href="app.css" />
+    <link rel="stylesheet" href="CheckInWeb.styles.css" />
     <HeadOutlet @rendermode="Modo" />
 </head>
 
 <body>
     <Routes @rendermode="Modo" />
-    <ReconnectModal />
-    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="_framework/blazor.web.js"></script>
 </body>
 
 </html>
 
 @code {
+    // Sin prerenderizado: cada página pide sus datos una sola vez, ya en modo interactivo.
+    // (Con prerenderizado, OnInitializedAsync se ejecuta dos veces y la API recibe dos pedidos.)
     private static readonly IComponentRenderMode Modo = new InteractiveServerRenderMode(prerender: false);
 }

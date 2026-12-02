@@ -1,33 +1,26 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace CheckInWeb.Models
+namespace CheckInWeb.Models;
+
+// Lo que completa el usuario en el formulario. Las validaciones de acá mejoran la
+// experiencia (avisan antes de enviar); la API sigue siendo la que decide.
+public class DatosPasajero
 {
-    // Este modelo es para la validación de los datos que ingresa
-    // el pasajero en el formulario de check-in.
-    public class DatosPasajero
+    [Required(ErrorMessage = "El nombre es obligatorio.")]
+    public string Nombre { get; set; } = "";
+
+    public string Apellido { get; set; } = "";
+
+    [Required(ErrorMessage = "El documento es obligatorio.")]
+    public string Documento { get; set; } = "";
+
+    public string PasajeroFrecuente { get; set; } = "";
+
+    public static DatosPasajero Desde(Pasajero pasajero) => new()
     {
-        [Required(ErrorMessage = "El nombre es obligatorio.")]
-        public string Nombre { get; set; } = "";
-
-        [Required(ErrorMessage = "El apellido es obligatorio.")]
-        public string Apellido { get; set; } = "";
-        [Required(ErrorMessage = "El documento es obligatorio.")]
-        public string Documento { get; set; } = "";
-        
-        public string PasajeroFrecuente { get; set; } = "";
-
-        public static DatosPasajero Desde(Pasajero pasajero)
-        {
-            return new DatosPasajero
-            {
-                Nombre = pasajero.Nombre,
-                Apellido = pasajero.Apellido,
-                Documento = pasajero.Documento,
-                PasajeroFrecuente = pasajero.PasajeroFrecuente
-            };
-        }
-
-
-
-    }
+        Nombre = pasajero.Nombre,
+        Apellido = pasajero.Apellido,
+        Documento = pasajero.Documento,
+        PasajeroFrecuente = pasajero.PasajeroFrecuente
+    };
 }

@@ -1,0 +1,62 @@
+@*
+    Tarjeta de un pasajero en la lista. Recibe el pasajero por parámetro y, al confirmar la
+    eliminación, avisa al padre con el evento AlEliminar. El estado "confirmando" es interno
+    de cada tarjeta: pedir confirmación en una no afecta a las demás.
+*@
+<article class="tarjeta">
+    <div class="tarjeta-cabecera">
+        <h3><a href="pasajeros/@Pasajero.Id">@Pasajero.NombreCompleto</a></h3>
+        @if (Pasajero.EsFrecuente)
+        {
+            <span class="chip chip-acento">Frecuente @Pasajero.PasajeroFrecuente</span>
+        }
+    </div>
+
+    <dl class="tarjeta-datos">
+        <dt>Documento</dt>
+        <dd>@Pasajero.Documento</dd>
+        <dt>Pasaje</dt>
+        <dd>
+            @if (Pasajero.Pasaje is null)
+            {
+                <span class="chip">Sin pasaje</span>
+            }
+            else
+            {
+                <span>@Pasajero.Pasaje.TipoVueloTexto · tarifa @Pasajero.Pasaje.TipoTarifa · vuelo @Pasajero.Pasaje.NroVuelo</span>
+            }
+        </dd>
+    </dl>
+
+    <div class="tarjeta-acciones">
+        <a class="btn btn-secundario" href="pasajeros/@Pasajero.Id">Ver detalle</a>
+
+        @if (confirmando)
+        {
+            <span class="tarjeta-confirmacion">¿Eliminar?</span>
+            <button class="btn btn-peligro" @onclick="Confirmar">Sí, eliminar</button>
+            <button class="btn" @onclick="() => confirmando = false">Cancelar</button>
+        }
+        else
+        {
+            <button class="btn btn-peligro-suave" @onclick="() => confirmando = true">Eliminar</button>
+        }
+    </div>
+</article>
+
+@code {
+    private bool confirmando;
+
+    [Parameter, EditorRequired]
+    public Pasajero Pasajero { get; set; } = default!;
+
+    // El componente no sabe cómo se elimina: avisa al padre y este decide.
+    [Parameter]
+    public EventCallback<Pasajero> AlEliminar { get; set; }
+
+    private async Task Confirmar()
+    {
+        confirmando = false;
+        await AlEliminar.InvokeAsync(Pasajero);
+    }
+}

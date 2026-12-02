@@ -1,21 +1,24 @@
-﻿@inherits LayoutComponentBase
+@*
+    Estructura común a todas las páginas: encabezado con menú, contenido (@Body) y pie.
+    "blazor-error-ui" es el aviso que Blazor muestra si algo falla del lado del servidor.
+*@
+@inherits LayoutComponentBase
+
 <div class="app">
     <header class="encabezado">
-        <a class="marca" href="/"><span class="marca-icono" aria-hidden="true"></span><span class="marca-texto">App CheckIn</span></a>
+        <a class="marca" href="/"><span class="marca-icono" aria-hidden="true">✈</span> CheckIn</a>
         <NavMenu />
     </header>
 
     <main class="contenido">
         @Body
-    </main> 
+    </main>
 
-    <footer class="pie">© 2023 App CheckIn. Todos los derechos reservados.</footer>
-
+    <footer class="pie">CheckIn · Seminario de Lenguajes II</footer>
 </div>
 
-
-<div id="blazor-error-ui" data-nosnippet>
+<div id="blazor-error-ui">
     Ocurrió un error inesperado.
-    <a href="." class="reload">Recargar</a>
-    <span class="dismiss">🗙</span>
+    <a href="" class="reload">Recargar</a>
+    <a class="dismiss">🗙</a>
 </div>

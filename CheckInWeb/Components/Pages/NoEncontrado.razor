@@ -1,0 +1,12 @@
+@* "{*ruta}" captura cualquier dirección que no coincida con otra página. Tiene la menor prioridad. *@
+@page "/{*ruta}"
+
+<PageTitle>No encontrado · CheckIn</PageTitle>
+
+<h1>Página no encontrada</h1>
+<p>La dirección <code>/@Ruta</code> no corresponde a ninguna pantalla. Vuelva al <a href="/">inicio</a>.</p>
+
+@code {
+    [Parameter]
+    public string? Ruta { get; set; }
+}

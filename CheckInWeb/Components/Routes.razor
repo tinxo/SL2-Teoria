@@ -1,4 +1,8 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+@*
+    El Router busca la página cuyo @page coincide con la dirección pedida y la dibuja dentro
+    de MainLayout. Las direcciones que no coinciden con ninguna caen en NoEncontrado.razor.
+*@
+<Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
         <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         <FocusOnNavigate RouteData="routeData" Selector="h1" />

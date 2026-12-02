@@ -1,30 +1,36 @@
-<EditForm Model="Datos" OnInvalidSubmit="Enviar" class="formulario">
-     <DataAnnotationsValidator />
- 
-     <div class="campo">
-         <label for="nombre">Nombre</label>
-         <InputText id="nombre" @bind-Value="Datos.Nombre"/>
-         <ValidationMessage For="() => Datos.Nombre" />
-     </div>
- 
-     <div class="campo">
-         <label for="apellido">Apellido</label>
-         <InputText id="apellido" @bind-Value="Datos.Apellido" />
-         <ValidationMessage For="() =>  Datos.Apellido" />
-     </div>
+@*
+    Formulario de datos del pasajero, compartido por el alta y la edición.
+    - EditForm + DataAnnotationsValidator usan los [Required] de Models/DatosPasajero.cs.
+    - OnValidSubmit solo se dispara si las validaciones pasan.
+    - El formulario no guarda nada: avisa al padre (AlGuardar) y el padre llama a la API.
+      Así el mismo formulario sirve para crear y para modificar.
+*@
+<EditForm Model="Datos" OnValidSubmit="Enviar" class="formulario">
+    <DataAnnotationsValidator />
+
+    <div class="campo">
+        <label for="nombre">Nombre(s)</label>
+        <InputText id="nombre" @bind-Value="Datos.Nombre" autocomplete="off" />
+        <ValidationMessage For="() => Datos.Nombre" />
+    </div>
+
+    <div class="campo">
+        <label for="apellido">Apellido(s) <span class="opcional">(opcional)</span></label>
+        <InputText id="apellido" @bind-Value="Datos.Apellido" autocomplete="off" />
+    </div>
 
     <div class="campo">
         <label for="documento">Nro. de documento</label>
-        <InputText id="documento" @bind-Value="Datos.Documento" disabled="@DocumentoBloqueado" />
+        <InputText id="documento" @bind-Value="Datos.Documento" autocomplete="off" disabled="@DocumentoBloqueado" />
         <ValidationMessage For="() => Datos.Documento" />
     </div>
 
     <div class="campo">
-        <label for="frecuente">Nro. de pasajero frecuente</label>
-        <InputText id="frecuente" @bind-Value="Datos.PasajeroFrecuente"/>
+        <label for="frecuente">Nro. de pasajero frecuente <span class="opcional">(opcional)</span></label>
+        <InputText id="frecuente" @bind-Value="Datos.PasajeroFrecuente" autocomplete="off" />
     </div>
- 
-     <div class="fila-acciones">
+
+    <div class="fila-acciones">
         <button type="submit" class="btn btn-primario" disabled="@Guardando">
             @(Guardando ? "Guardando…" : TextoBoton)
         </button>
@@ -33,26 +39,28 @@
             <button type="button" class="btn" @onclick="AlCancelar" disabled="@Guardando">Cancelar</button>
         }
     </div>
- </EditForm>
+</EditForm>
 
- @code {
-        [Parameter, EditorRequired]
-        public DatosPasajero Datos { get; set; }
-    
-        [Parameter]
-        public bool DocumentoBloqueado { get; set; } = false;
-    
-        [Parameter]
-        public bool Guardando { get; set; } = false;
+@code {
+    [Parameter, EditorRequired]
+    public DatosPasajero Datos { get; set; } = default!;
 
-        [Parameter]
-        public string TextoBoton { get; set; } = "Guardar";
-    
-        [Parameter]
-        public EventCallback AlGuardar { get; set; }
+    // En la edición el documento no se cambia: la API lo usa para reconocer al pasajero
+    [Parameter]
+    public bool DocumentoBloqueado { get; set; }
 
-        [Parameter]
-        public EventCallback AlCancelar { get; set; }
+    [Parameter]
+    public bool Guardando { get; set; }
 
-        private Task Enviar() => AlGuardar.InvokeAsync();
- }
+    [Parameter]
+    public string TextoBoton { get; set; } = "Guardar";
+
+    [Parameter]
+    public EventCallback AlGuardar { get; set; }
+
+    [Parameter]
+    public EventCallback AlCancelar { get; set; }
+
+    // Solo avisa al padre cuando las validaciones pasaron
+    private Task Enviar() => AlGuardar.InvokeAsync();
+}
