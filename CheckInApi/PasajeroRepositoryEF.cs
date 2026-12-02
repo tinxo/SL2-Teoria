@@ -50,16 +50,21 @@ public class PasajeroRepositoryEF : IPasajeroRepository
 
     public bool Actualizar(Pasajero pasajero)
     {
-        if (!context.Pasajeros.Any(p => p.Id == pasajero.Id))
+        // Se trae el pasajero "seguido" por EF (sin AsNoTracking), con su Pasaje.
+        Pasajero? existente = context.Pasajeros.FirstOrDefault(p => p.Id == pasajero.Id);
+        if (existente == null)
         {
             return false; // No se encontró el pasajero a actualizar
         }
 
         try
         {
-            // Update marca la entidad (y su Pasaje) como modificada
-            context.Pasajeros.Update(pasajero);
-            context.SaveChanges(); // acá se ejecuta el UPDATE
+            // Copia los datos simples (Nombre, Apellido, etc.) al pasajero de la base.
+            context.Entry(existente).CurrentValues.SetValues(pasajero);
+            // Al reemplazar el Pasaje, EF decide qué hacer en la tabla Pasajes:
+            // INSERT si antes no tenía, UPDATE si ya tenía, DELETE si ahora es null.
+            existente.Pasaje = pasajero.Pasaje;
+            context.SaveChanges(); // acá se ejecutan los UPDATE/INSERT/DELETE
             return true;
         }
         catch (DbUpdateException)
